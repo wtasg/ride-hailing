@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:18
+    container_name: ride_db
+    restart: always
+    environment:
+      POSTGRES_USER: ride
+      POSTGRES_PASSWORD: ride
+      POSTGRES_DB: ride
+    ports:
+      - "31101:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ride_backend
+    restart: always
+    ports:
+      - "31102:31102"
+    depends_on:
+      - db
+    environment:
+      - PORT=31102
+      - DATABASE_URL=postgresql://ride:ride@db:5432/ride
+
+  frontend:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: ride_frontend
+    restart: always
+    ports:
+      - "31103:31103"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

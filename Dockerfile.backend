@@ -1,0 +1,11 @@
+FROM denoland/deno:latest
+
+WORKDIR /app
+
+COPY deno.json ./
+COPY apps ./apps
+COPY packages ./packages
+
+EXPOSE 31102
+
+CMD ["run", "--allow-all", "apps/server/main.ts"]
