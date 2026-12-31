@@ -111,7 +111,7 @@ See [`docs/api.md`](docs/api.md) for request/response details.
 - In-memory driver store with compare-and-set state transitions and matching/ranking (`packages/matching-engine`)
 - Ride request, lookup, rider lookup, and cancellation over REST, using in-memory state
 - WebSocket endpoint with channel subscription and ride create/cancel/accept message handling
-- Basic rider and driver React views wired to the backend
+- Rider and driver React views built with `@wtasnorg/ui` components and wired to the backend
 - Unit tests (6 passing) and one integration lifecycle test (passing)
 
 ### Incomplete / Known Gaps
@@ -122,7 +122,7 @@ See [`docs/api.md`](docs/api.md) for request/response details.
 - **Ride lifecycle:** only `SEARCHING`, `DRIVER_ASSIGNED`, `ACCEPTED`, and `CANCELLED` are reached. `PICKUP`, `IN_PROGRESS`, and `COMPLETED` have no transitions, and accepting a ride does not resolve the pending dispatch search or release the driver afterward.
 - **WebSocket details:** connection channels are global and subscriptions are not cleaned up per channel on close; location updates are not broadcast to riders; cancellations are not broadcast to riders; the `channel` query parameter is ignored.
 - **Scaling features:** stale-driver TTL eviction, idle-time updates, and idle-time ranking are not implemented; the server is single-process with in-memory state.
-- **Frontend:** Tailwind/PostCSS config is missing, so the utility classes are not compiled; the driver online toggle only changes local state; the web build currently requires `npm install` (dependencies are not vendored).
+- **Frontend:** the driver online toggle only changes local state; the web build requires `npm install` (dependencies are not vendored).
 - **Tests and scripts:** no E2E/Playwright tests, no `scripts/cleanup.ts`, and `seed.ts`/`dev.ts` do not interact with a running server.
 - **Docs and observability:** `docs/ai/state.md` and `docs/ai/prompts.md` (referenced by `memory.md`) are missing; there are no structured logs, request IDs, or error-tracking hooks.
 

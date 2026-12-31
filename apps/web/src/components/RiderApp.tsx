@@ -1,6 +1,35 @@
 import { useState } from 'react';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  PageHeader,
+  Spinner,
+  Stack,
+  Text,
+} from '@wtasnorg/ui';
 import { useRideStore } from '../stores/rideStore';
-import type { Location } from '../types';
+import type { Location, RideStatus } from '../types';
+
+const statusVariants: Record<
+  RideStatus,
+  'default' | 'secondary' | 'success' | 'warning' | 'destructive'
+> = {
+  REQUESTED: 'secondary',
+  SEARCHING: 'warning',
+  DRIVER_ASSIGNED: 'default',
+  ACCEPTED: 'success',
+  PICKUP: 'default',
+  IN_PROGRESS: 'default',
+  COMPLETED: 'success',
+  CANCELLED: 'destructive',
+};
 
 export function RiderApp() {
   const { ride, connect, disconnect, requestRide, cancelRide } = useRideStore();
@@ -17,106 +46,146 @@ export function RiderApp() {
     requestRide(pickup, dropoff);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'SEARCHING': return 'text-yellow-500';
-      case 'DRIVER_ASSIGNED': return 'text-blue-500';
-      case 'ACCEPTED': return 'text-green-500';
-      case 'COMPLETED': return 'text-green-700';
-      case 'CANCELLED': return 'text-red-500';
-      default: return 'text-gray-500';
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-md mx-auto bg-white rounded-lg shadow p-6">
-        <h1 className="text-2xl font-bold mb-6">Rider App</h1>
-        
-        {!connected ? (
-          <button
-            onClick={handleConnect}
-            className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700"
+    <Stack gap="lg">
+      <PageHeader
+        title="Rider App"
+        description="Connect, request a ride, and follow its status in real time."
+        badge={
+          <Badge variant={connected ? 'success' : 'secondary'}>
+            {connected ? 'Connected' : 'Not connected'}
+          </Badge>
+        }
+      />
+
+      {!connected ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Connect to the ride service</CardTitle>
+            <CardDescription>Open a WebSocket session as rider-1.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button fullWidth priority="primary" onClick={handleConnect}>
+              Connect
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Stack gap="lg">
+          <Card>
+            <CardHeader>
+              <CardTitle>Request a ride</CardTitle>
+              <CardDescription>Enter pickup and dropoff coordinates.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Stack gap="default">
+                <Stack gap="sm">
+                  <Label htmlFor="pickup-lat">Pickup latitude</Label>
+                  <Input
+                    id="pickup-lat"
+                    type="number"
+                    step="any"
+                    value={pickup.lat}
+                    onChange={(e) =>
+                      setPickup((p) => ({ ...p, lat: parseFloat(e.target.value) }))
+                    }
+                  />
+                </Stack>
+                <Stack gap="sm">
+                  <Label htmlFor="pickup-lon">Pickup longitude</Label>
+                  <Input
+                    id="pickup-lon"
+                    type="number"
+                    step="any"
+                    value={pickup.lon}
+                    onChange={(e) =>
+                      setPickup((p) => ({ ...p, lon: parseFloat(e.target.value) }))
+                    }
+                  />
+                </Stack>
+                <Stack gap="sm">
+                  <Label htmlFor="dropoff-lat">Dropoff latitude</Label>
+                  <Input
+                    id="dropoff-lat"
+                    type="number"
+                    step="any"
+                    value={dropoff.lat}
+                    onChange={(e) =>
+                      setDropoff((d) => ({ ...d, lat: parseFloat(e.target.value) }))
+                    }
+                  />
+                </Stack>
+                <Stack gap="sm">
+                  <Label htmlFor="dropoff-lon">Dropoff longitude</Label>
+                  <Input
+                    id="dropoff-lon"
+                    type="number"
+                    step="any"
+                    value={dropoff.lon}
+                    onChange={(e) =>
+                      setDropoff((d) => ({ ...d, lon: parseFloat(e.target.value) }))
+                    }
+                  />
+                </Stack>
+                <Button fullWidth priority="success" onClick={handleRequestRide}>
+                  Request Ride
+                </Button>
+              </Stack>
+            </CardContent>
+          </Card>
+
+          {ride && (
+            <Card>
+              <CardHeader>
+                <Stack
+                  direction="horizontal"
+                  align="center"
+                  justify="between"
+                  gap="sm"
+                  wrap
+                >
+                  <CardTitle>Ride status</CardTitle>
+                  <Stack direction="horizontal" align="center" gap="sm">
+                    {ride.status === 'SEARCHING' && (
+                      <Spinner size="sm" label="Searching for a driver" />
+                    )}
+                    <Badge variant={statusVariants[ride.status] ?? 'secondary'}>
+                      {ride.status}
+                    </Badge>
+                  </Stack>
+                </Stack>
+                <CardDescription>Ride ID: {ride.id}</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Stack gap="default">
+                  {ride.driverId && (
+                    <Text size="sm" color="muted">
+                      Driver ID: {ride.driverId}
+                    </Text>
+                  )}
+                  {(ride.status === 'SEARCHING' ||
+                    ride.status === 'DRIVER_ASSIGNED') && (
+                    <Button fullWidth priority="danger" onClick={cancelRide}>
+                      Cancel Ride
+                    </Button>
+                  )}
+                </Stack>
+              </CardContent>
+            </Card>
+          )}
+
+          <Button
+            fullWidth
+            priority="secondary"
+            onClick={() => {
+              disconnect();
+              setConnected(false);
+            }}
           >
-            Connect
-          </button>
-        ) : (
-          <>
-            <div className="space-y-4 mb-6">
-              <div>
-                <label className="block text-sm font-medium mb-1">Pickup Lat</label>
-                <input
-                  type="number"
-                  value={pickup.lat}
-                  onChange={e => setPickup(p => ({ ...p, lat: parseFloat(e.target.value) }))}
-                  className="w-full border rounded p-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Pickup Lon</label>
-                <input
-                  type="number"
-                  value={pickup.lon}
-                  onChange={e => setPickup(p => ({ ...p, lon: parseFloat(e.target.value) }))}
-                  className="w-full border rounded p-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Dropoff Lat</label>
-                <input
-                  type="number"
-                  value={dropoff.lat}
-                  onChange={e => setDropoff(d => ({ ...d, lat: parseFloat(e.target.value) }))}
-                  className="w-full border rounded p-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Dropoff Lon</label>
-                <input
-                  type="number"
-                  value={dropoff.lon}
-                  onChange={e => setDropoff(d => ({ ...d, lon: parseFloat(e.target.value) }))}
-                  className="w-full border rounded p-2"
-                />
-              </div>
-            </div>
-
-            {!ride && (
-              <button
-                onClick={handleRequestRide}
-                className="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700"
-              >
-                Request Ride
-              </button>
-            )}
-
-            {ride && (
-              <div className="mt-6 p-4 bg-gray-100 rounded">
-                <p className="font-medium">Ride Status: <span className={getStatusColor(ride.status)}>{ride.status}</span></p>
-                <p className="text-sm text-gray-600">Ride ID: {ride.id}</p>
-                {ride.driverId && (
-                  <p className="text-sm text-gray-600">Driver ID: {ride.driverId}</p>
-                )}
-                {(ride.status === 'SEARCHING' || ride.status === 'DRIVER_ASSIGNED') && (
-                  <button
-                    onClick={cancelRide}
-                    className="mt-4 w-full bg-red-600 text-white py-2 rounded hover:bg-red-700"
-                  >
-                    Cancel Ride
-                  </button>
-                )}
-              </div>
-            )}
-
-            <button
-              onClick={() => { disconnect(); setConnected(false); }}
-              className="mt-4 w-full bg-gray-500 text-white py-2 rounded hover:bg-gray-600"
-            >
-              Disconnect
-            </button>
-          </>
-        )}
-      </div>
-    </div>
+            Disconnect
+          </Button>
+        </Stack>
+      )}
+    </Stack>
   );
 }

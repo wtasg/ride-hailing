@@ -1,1 +1,4 @@
-@import "tailwindcss";
+@import "@wtasnorg/ui/styles.css";
+@source "../index.html";
+@source "./**/*.{ts,tsx}";
+@source "../node_modules/@wtasnorg/ui/dist/**/*.{js,cjs}";
