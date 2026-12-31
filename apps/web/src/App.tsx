@@ -1,31 +1,39 @@
-import React from 'react';
+import { useState } from 'react';
+import {
+  Container,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  ThemeProvider,
+} from '@wtasnorg/ui';
 import { RiderApp } from './components/RiderApp';
 import { DriverApp } from './components/DriverApp';
 import './index.css';
 
 function App() {
-  const [mode, setMode] = React.useState<'rider' | 'driver'>('rider');
-  
+  const [mode, setMode] = useState<'rider' | 'driver'>('rider');
+
   return (
-    <div>
-      <nav className="bg-gray-800 text-white p-4">
-        <div className="max-w-md mx-auto flex gap-4">
-          <button
-            onClick={() => setMode('rider')}
-            className={`px-4 py-2 rounded ${mode === 'rider' ? 'bg-blue-600' : 'bg-gray-700'}`}
-          >
-            Rider
-          </button>
-          <button
-            onClick={() => setMode('driver')}
-            className={`px-4 py-2 rounded ${mode === 'driver' ? 'bg-blue-600' : 'bg-gray-700'}`}
-          >
-            Driver
-          </button>
-        </div>
-      </nav>
-      {mode === 'rider' ? <RiderApp /> : <DriverApp />}
-    </div>
+    <ThemeProvider defaultTheme="system" className="min-h-screen">
+      <Container size="sm" className="py-8">
+        <Tabs
+          value={mode}
+          onValueChange={(value) => setMode(value as 'rider' | 'driver')}
+        >
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="rider">Rider</TabsTrigger>
+            <TabsTrigger value="driver">Driver</TabsTrigger>
+          </TabsList>
+          <TabsContent value="rider" className="mt-6">
+            <RiderApp />
+          </TabsContent>
+          <TabsContent value="driver" className="mt-6">
+            <DriverApp />
+          </TabsContent>
+        </Tabs>
+      </Container>
+    </ThemeProvider>
   );
 }
 
