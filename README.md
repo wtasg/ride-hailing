@@ -29,7 +29,7 @@ To swap the current in-memory adapters for Redis/PostgreSQL, the seams already e
 
 ## Quick Start
 
-Prerequisites: Deno 2.x and Node.js 20+.
+Prerequisites: Deno 2.9+ and Node.js 22.22.2+.
 
 Run the backend:
 

@@ -1,10 +1,12 @@
-FROM denoland/deno:latest
+FROM denoland/deno:2.9.10
 
 WORKDIR /app
 
-COPY deno.json ./
+COPY deno.json deno.lock ./
 COPY apps ./apps
 COPY packages ./packages
+
+RUN deno cache --frozen apps/server/main.ts
 
 EXPOSE 31102
 
